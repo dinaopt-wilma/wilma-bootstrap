@@ -1,18 +1,72 @@
 #!/bin/bash
 set -e
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "=== Wilma Stack Bootstrap ==="
 echo ""
-
 
 LEXSERVICE_REPO="https://gitlab.w-hs.de/softwaretechnik/esg-reporting/lexservice.git"
 AISERVICE_REPO="https://gitlab.w-hs.de/softwaretechnik/esg-reporting/ai-service.git"
 BACKEND_REPO="https://gitlab.w-hs.de/softwaretechnik/esg-reporting/wilma-backend.git"
 FRONTEND_REPO="https://gitlab.w-hs.de/softwaretechnik/esg-reporting/wilma"
 
+# Check that template files exist
+if [ ! -f "$SCRIPT_DIR/templates/keycloak-realm.json" ]; then
+    echo "Error: Template file not found: $SCRIPT_DIR/templates/keycloak-realm.json"
+    echo "Please ensure all template files are in the templates/ directory"
+    exit 1
+fi
+
 # User inputs
 read -p "Enter your domain name (e.g., example.com): " DOMAIN
-KEYCLOAK_BASE_URL="http://keycloak.$DOMAIN"
+
+echo ""
+echo "HTTPS Configuration:"
+echo "1) HTTP only"
+echo "2) HTTPS with your own certificates"
+echo "3) HTTPS with Certbot/Let's Encrypt (automatic)"
+read -p "Choose option [1-3]: " HTTPS_OPTION
+
+case $HTTPS_OPTION in
+    2)
+        PROTOCOL="https"
+        USE_CERTBOT=false
+        NGINX_TEMPLATE="nginx-https.conf"
+        read -p "Path to SSL certificate file: " SSL_CERT_PATH
+        read -p "Path to SSL certificate key file: " SSL_KEY_PATH
+
+        # Validate certificate files exist
+        if [ ! -f "$SSL_CERT_PATH" ]; then
+            echo "Error: Certificate file not found: $SSL_CERT_PATH"
+            exit 1
+        fi
+        if [ ! -f "$SSL_KEY_PATH" ]; then
+            echo "Error: Certificate key file not found: $SSL_KEY_PATH"
+            exit 1
+        fi
+        ;;
+    3)
+        PROTOCOL="https"
+        USE_CERTBOT=true
+        NGINX_TEMPLATE="nginx-https-certbot.conf"
+        read -p "Enter email for Let's Encrypt notifications: " CERTBOT_EMAIL
+        echo ""
+        echo "IMPORTANT: Before continuing, ensure:"
+        echo "  - Your domain DNS A records point to this server's public IP"
+        echo "  - Port 80 and 443 are accessible from the internet"
+        echo "  - No other services are using these ports"
+        echo ""
+        read -p "Press Enter to continue or Ctrl+C to abort..."
+        ;;
+    *)
+        PROTOCOL="http"
+        USE_CERTBOT=false
+        NGINX_TEMPLATE="nginx-http.conf"
+        ;;
+esac
+
+KEYCLOAK_BASE_URL="${PROTOCOL}://keycloak.$DOMAIN"
 
 echo ""
 echo "--- AI Service Configuration ---"
@@ -30,6 +84,9 @@ PROVIDER_MODEL=${PROVIDER_MODEL:-gpt-3.5-turbo}
 # Create working directory
 mkdir -p wilma-stack
 cd wilma-stack
+
+# Create config directory
+mkdir -p config
 
 # Clone repositories
 echo ""
@@ -81,27 +138,14 @@ docker run -d \
     ai-service
 cd ..
 
-# Create realm config
-cat <<EOF > wilma-realm.json
-{
-  "realm": "wilma",
-  "enabled": true,
-  "clients": [
-    {
-      "clientId": "wilma-frontend",
-      "name": "Wilma Frontend",
-      "enabled": true,
-      "publicClient": true,
-      "redirectUris": [
-        "http://$DOMAIN/*"
-      ],
-      "webOrigins": [
-        "+"
-      ]
-    }
-  ]
-}
-EOF
+# Generate Keycloak realm config from template
+echo ""
+echo "=== Generating Keycloak realm configuration ==="
+sed -e "s|\${DOMAIN}|$DOMAIN|g" \
+    -e "s|\${PROTOCOL}|$PROTOCOL|g" \
+    "$SCRIPT_DIR/templates/keycloak-realm.json" > config/keycloak-realm.json
+
+echo "Keycloak configuration generated at: config/keycloak-realm.json"
 
 # Deploy Keycloak
 echo ""
@@ -112,7 +156,7 @@ docker run -d \
     -p 8080:8080 \
     -e KEYCLOAK_ADMIN=admin \
     -e KEYCLOAK_ADMIN_PASSWORD=admin \
-    -v "$(pwd)/wilma-realm.json:/opt/keycloak/data/import/wilma-realm.json" \
+    -v "$(pwd)/config/keycloak-realm.json:/opt/keycloak/data/import/keycloak-realm.json" \
     quay.io/keycloak/keycloak:latest \
     start-dev --import-realm
 
@@ -164,61 +208,139 @@ docker run -d \
     frontend
 cd ..
 
-# Create Nginx config
+# Handle Certbot setup if needed
+if [ "$USE_CERTBOT" = true ]; then
+    echo ""
+    echo "=== Setting up Certbot ==="
+
+    # Create directories for Certbot
+    mkdir -p certbot/conf certbot/www
+
+    # Generate temporary nginx config for ACME challenge
+    sed -e "s|\${DOMAIN}|$DOMAIN|g" \
+        "$SCRIPT_DIR/templates/nginx-certbot-temp.conf" > config/nginx-temp.conf
+
+    # Start Nginx temporarily for Certbot
+    docker run -d \
+        --name wilma-nginx-temp \
+        --network wilma-network \
+        -p 80:80 \
+        -v "$(pwd)/config/nginx-temp.conf:/etc/nginx/nginx.conf:ro" \
+        -v "$(pwd)/certbot/www:/var/www/certbot:ro" \
+        nginx:latest
+
+    # Run Certbot
+    echo ""
+    echo "=== Obtaining SSL certificates with Certbot ==="
+    docker run -it --rm \
+        --network wilma-network \
+        -v "$(pwd)/certbot/conf:/etc/letsencrypt" \
+        -v "$(pwd)/certbot/www:/var/www/certbot" \
+        certbot/certbot certonly \
+        --webroot \
+        --webroot-path=/var/www/certbot \
+        --email "$CERTBOT_EMAIL" \
+        --agree-tos \
+        --no-eff-email \
+        -d "$DOMAIN" \
+        -d "keycloak.$DOMAIN"
+
+    # Stop temporary Nginx
+    docker stop wilma-nginx-temp
+    docker rm wilma-nginx-temp
+    rm config/nginx-temp.conf
+fi
+
+# Generate Nginx config from template
 echo ""
-echo "=== Configuring Nginx ==="
-cat > nginx.conf <<EOF
-events {
-    worker_connections 1024;
-}
+echo "=== Generating Nginx configuration ==="
+sed -e "s|\${DOMAIN}|$DOMAIN|g" \
+    "$SCRIPT_DIR/templates/$NGINX_TEMPLATE" > config/nginx.conf
 
-http {
-    server {
-        listen 80;
-        server_name keycloak.$DOMAIN;
+echo "Nginx configuration generated at: config/nginx.conf"
 
-        location / {
-            proxy_pass http://wilma-keycloak:8080;
-            proxy_set_header Host \$host;
-            proxy_set_header X-Real-IP \$remote_addr;
-            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
-        }
-    }
+# Set up volume mounts based on configuration
+NGINX_PORTS="-p 80:80"
+NGINX_VOLUMES="-v $(pwd)/config/nginx.conf:/etc/nginx/nginx.conf:ro"
 
-    server {
-        listen 80;
-        server_name $DOMAIN;
+if [ "$PROTOCOL" = "https" ]; then
+    NGINX_PORTS="$NGINX_PORTS -p 443:443"
 
-        location / {
-            proxy_pass http://wilma-frontend:3000;
-            proxy_set_header Host \$host;
-            proxy_set_header X-Real-IP \$remote_addr;
-            proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
-            proxy_set_header X-Forwarded-Proto \$scheme;
-        }
-    }
-}
-EOF
+    if [ "$USE_CERTBOT" = true ]; then
+        NGINX_VOLUMES="$NGINX_VOLUMES -v $(pwd)/certbot/conf:/etc/letsencrypt:ro -v $(pwd)/certbot/www:/var/www/certbot:ro"
+    else
+        # Copy user-provided certificates
+        mkdir -p ssl
+        cp "$SSL_CERT_PATH" ssl/cert.pem
+        cp "$SSL_KEY_PATH" ssl/key.pem
+        NGINX_VOLUMES="$NGINX_VOLUMES -v $(pwd)/ssl:/etc/nginx/ssl:ro"
+    fi
+fi
 
+# Deploy Nginx
+echo ""
+echo "=== Deploying Nginx ==="
 docker run -d \
     --name wilma-nginx \
     --network wilma-network \
-    -p 80:80 \
-    -v "$(pwd)/nginx.conf:/etc/nginx/nginx.conf:ro" \
+    $NGINX_PORTS \
+    $NGINX_VOLUMES \
     nginx:latest
+
+# Create renewal script if using Certbot
+if [ "$USE_CERTBOT" = true ]; then
+    cat > renew-certs.sh <<'EOF'
+#!/bin/bash
+
+cd "$(dirname "$0")"
+
+echo "Renewing SSL certificates..."
+docker run --rm \
+    -v "$(pwd)/certbot/conf:/etc/letsencrypt" \
+    -v "$(pwd)/certbot/www:/var/www/certbot" \
+    certbot/certbot renew
+
+echo "Reloading Nginx..."
+docker exec wilma-nginx nginx -s reload
+
+echo "Certificate renewal complete!"
+EOF
+
+    chmod +x renew-certs.sh
+
+    echo ""
+    echo "NOTE: A certificate renewal script has been created: renew-certs.sh"
+    echo "You can set up a cron job to run this periodically (e.g., monthly):"
+    echo "  0 0 1 * * cd $(pwd) && ./renew-certs.sh >> renew.log 2>&1"
+fi
 
 echo ""
 echo "=== Bootstrap Complete! ==="
 echo ""
 echo "Services deployed:"
 echo "- RabbitMQ: http://localhost:15672 (guest/guest)"
-echo "- Keycloak: http://keycloak.$DOMAIN (admin/admin)"
-echo "- Frontend: http://$DOMAIN"
+echo "- Keycloak: ${KEYCLOAK_BASE_URL} (admin/admin)"
+echo "- Frontend: ${PROTOCOL}://$DOMAIN"
 echo "- Backend: http://localhost:8000"
 echo ""
+echo "Configuration files (can be edited and reloaded):"
+echo "- Keycloak realm: config/keycloak-realm.json"
+echo "- Nginx: config/nginx.conf"
+echo ""
+echo "To reload configurations after editing:"
+echo "- Keycloak: docker restart wilma-keycloak"
+echo "- Nginx: docker exec wilma-nginx nginx -s reload"
+echo ""
 echo "MANUAL STEPS REQUIRED:"
-echo "1. Access Keycloak at http://keycloak.$DOMAIN with user admin and password admin"
-echo "2. Create permanent admin user"
+echo "1. Access Keycloak at ${KEYCLOAK_BASE_URL} with user admin and password admin"
+echo "2. Create a permanent admin user"
 echo "3. Create users under the realm Wilma"
 echo ""
+
+if [ "$USE_CERTBOT" = true ]; then
+    echo "CERTIFICATE RENEWAL:"
+    echo "- Certificates are valid for 90 days"
+    echo "- Run ./renew-certs.sh to renew certificates"
+    echo "- Consider setting up a cron job for automatic renewal"
+    echo ""
+fi

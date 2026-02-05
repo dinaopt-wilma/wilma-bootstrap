@@ -1,0 +1,18 @@
+{
+    "realm": "wilma",
+    "enabled": true,
+    "clients": [
+        {
+            "clientId": "wilma-frontend",
+            "name": "Wilma Frontend",
+            "enabled": true,
+            "publicClient": true,
+            "redirectUris": [
+                "${PROTOCOL}://${DOMAIN}/*"
+            ],
+            "webOrigins": [
+                "+"
+            ]
+        }
+    ]
+}
