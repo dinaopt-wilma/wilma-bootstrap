@@ -62,6 +62,7 @@ docker build -t lexservice -f docker/Dockerfile .
 docker run -d \
     --name wilma-lexservice \
     --network wilma-network \
+    --restart unless-stopped \
     lexservice
 cd ..
 
@@ -107,6 +108,12 @@ export DB_URL="postgresql://postgres:postgres@localhost:5432"
 # Run setup
 make setup
 
+KEYCLOAK_BACKEND_BASE_URL="$KEYCLOAK_BASE_URL"
+
+if [[ "$DOMAIN" == "localhost" ]]; then
+    KEYCLOAK_BACKEND_BASE_URL="http://wilma-keycloak:8080"
+fi
+
 # Build and deploy
 docker build -t backend .
 docker run -d \
@@ -114,7 +121,7 @@ docker run -d \
     --network wilma-network \
     -p 8000:8000 \
     -e MULTIUSER=false \
-    -e KEYCLOAK_BASE_URL="$KEYCLOAK_BASE_URL" \
+    -e KEYCLOAK_BASE_URL="$KEYCLOAK_BACKEND_BASE_URL" \
     backend
 
 # Cleanup venv
