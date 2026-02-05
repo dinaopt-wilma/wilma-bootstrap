@@ -81,6 +81,28 @@ docker run -d \
     ai-service
 cd ..
 
+# Create realm config
+cat <<EOF > wilma-realm.json
+{
+  "realm": "wilma",
+  "enabled": true,
+  "clients": [
+    {
+      "clientId": "wilma-frontend",
+      "name": "Wilma Frontend",
+      "enabled": true,
+      "publicClient": true,
+      "redirectUris": [
+        "http://$DOMAIN/*"
+      ],
+      "webOrigins": [
+        "+"
+      ]
+    }
+  ]
+}
+EOF
+
 # Deploy Keycloak
 echo ""
 echo "=== Deploying Keycloak ==="
@@ -90,7 +112,9 @@ docker run -d \
     -p 8080:8080 \
     -e KEYCLOAK_ADMIN=admin \
     -e KEYCLOAK_ADMIN_PASSWORD=admin \
-    quay.io/keycloak/keycloak:latest start-dev
+    -v "$(pwd)/wilma-realm.json:/opt/keycloak/data/import/wilma-realm.json" \
+    quay.io/keycloak/keycloak:latest \
+    start-dev --import-realm
 
 # Setup and deploy Backend
 echo ""
@@ -194,9 +218,7 @@ echo "- Frontend: http://$DOMAIN"
 echo "- Backend: http://localhost:8000"
 echo ""
 echo "MANUAL STEPS REQUIRED:"
-echo "1. Access Keycloak at http://keycloak.$DOMAIN"
-echo "2. Login with admin/admin"
-echo "3. Create realm: 'wilma'"
-echo "4. Create client: 'wilma-frontend'"
-echo "5. Configure client redirect URIs to: http://$DOMAIN/*"
+echo "1. Access Keycloak at http://keycloak.$DOMAIN with user admin and password admin"
+echo "2. Create permanent admin user"
+echo "3. Create users under the realm Wilma"
 echo ""
