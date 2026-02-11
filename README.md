@@ -31,11 +31,11 @@ Follow the prompts to configure your deployment.
 .
 ├── bootstrap.sh              # Main deployment script
 ├── templates/                # Configuration templates
-│   ├── keycloak-realm.json  # Keycloak realm configuration
-│   ├── nginx-http.conf      # Nginx config for HTTP
-│   ├── nginx-https.conf     # Nginx config for HTTPS (own certs)
+│   ├── wilma-realm.json      # Wilma realm configuration
+│   ├── nginx-http.conf       # Nginx config for HTTP
+│   ├── nginx-https.conf      # Nginx config for HTTPS (own certs)
 │   └── nginx-https-certbot.conf  # Nginx config for Certbot/Let's Encrypt
-└── README.md                # This file
+└── README.md                 # This file
 ```
 
 After running the script, a `wilma-stack/` directory will be created with all source code and final configuration.
@@ -44,7 +44,7 @@ After running the script, a `wilma-stack/` directory will be created with all so
 
 ### Edit Keycloak Configuration
 
-Edit `templates/keycloak-realm.json` to customize:
+Edit `templates/wilma-realm.json` to customize:
 - Configure realm settings
 - Set up roles and permissions
 - Add default users
@@ -97,7 +97,7 @@ Enter email for Let's Encrypt notifications: admin@example.com
 ## Post-Deployment Configuration
 
 After deployment, configuration files are in `wilma-stack/config/`:
-- `keycloak-realm.json` - Keycloak realm configuration
+- `wilma-realm.json` - Keycloak realm configuration
 - `nginx.conf` - Nginx configuration
 
 ### Reloading Configurations
