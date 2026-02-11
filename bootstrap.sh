@@ -12,8 +12,8 @@ BACKEND_REPO="https://gitlab.w-hs.de/softwaretechnik/esg-reporting/wilma-backend
 FRONTEND_REPO="https://gitlab.w-hs.de/softwaretechnik/esg-reporting/wilma"
 
 # Check that template files exist
-if [ ! -f "$SCRIPT_DIR/templates/keycloak-realm.json" ]; then
-    echo "Error: Template file not found: $SCRIPT_DIR/templates/keycloak-realm.json"
+if [ ! -f "$SCRIPT_DIR/templates/wilma-realm.json" ]; then
+    echo "Error: Template file not found: $SCRIPT_DIR/templates/wilma-realm.json"
     echo "Please ensure all template files are in the templates/ directory"
     exit 1
 fi
@@ -143,9 +143,9 @@ echo ""
 echo "=== Generating Keycloak realm configuration ==="
 sed -e "s|\${DOMAIN}|$DOMAIN|g" \
     -e "s|\${PROTOCOL}|$PROTOCOL|g" \
-    "$SCRIPT_DIR/templates/keycloak-realm.json" > config/keycloak-realm.json
+    "$SCRIPT_DIR/templates/wilma-realm.json" > config/wilma-realm.json
 
-echo "Keycloak configuration generated at: config/keycloak-realm.json"
+echo "Keycloak configuration generated at: config/wilma-realm.json"
 
 # Deploy Keycloak
 echo ""
@@ -156,7 +156,7 @@ docker run -d \
     -p 8080:8080 \
     -e KEYCLOAK_ADMIN=admin \
     -e KEYCLOAK_ADMIN_PASSWORD=admin \
-    -v "$(pwd)/config/keycloak-realm.json:/opt/keycloak/data/import/keycloak-realm.json" \
+    -v "$(pwd)/config/wilma-realm.json:/opt/keycloak/data/import/wilma-realm.json" \
     quay.io/keycloak/keycloak:latest \
     start-dev --import-realm
 
@@ -324,7 +324,7 @@ echo "- Frontend: ${PROTOCOL}://$DOMAIN"
 echo "- Backend: http://localhost:8000"
 echo ""
 echo "Configuration files (can be edited and reloaded):"
-echo "- Keycloak realm: config/keycloak-realm.json"
+echo "- Keycloak realm: config/wilma-realm.json"
 echo "- Nginx: config/nginx.conf"
 echo ""
 echo "To reload configurations after editing:"
