@@ -69,6 +69,19 @@ esac
 KEYCLOAK_BASE_URL="${PROTOCOL}://keycloak.$DOMAIN"
 
 echo ""
+echo "--- Database Configuration ---"
+read -p "Database Host [localhost]: " DB_HOST
+DB_HOST=${DB_HOST:-localhost}
+read -p "Database Port [5432]: " DB_PORT
+DB_PORT=${DB_PORT:-5432}
+read -p "Database Name [postgres]: " DB_NAME
+DB_NAME=${DB_NAME:-postgres}
+read -p "Database User [postgres]: " DB_USER
+DB_USER=${DB_USER:-postgres}
+read -s -p "Database Password: " DB_PASSWORD
+echo ""
+
+echo ""
 echo "--- AI Service Configuration ---"
 read -p "Provider type [openai/ollama]: " PROVIDER_TYPE
 PROVIDER_TYPE=${PROVIDER_TYPE:-openai}
@@ -171,7 +184,8 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-export DB_URL="postgresql://postgres:postgres@localhost:5432"
+# Dynamische Datenbank-URL aus Benutzereingaben aufbauen
+export DB_URL="postgresql://${DB_USER}:${DB_PASSWORD}@${DB_HOST}:${DB_PORT}/${DB_NAME}"
 
 # Run setup
 make setup
@@ -190,6 +204,7 @@ docker run -d \
     -p 8000:8000 \
     -e MULTIUSER=false \
     -e KEYCLOAK_BASE_URL="$KEYCLOAK_BACKEND_BASE_URL" \
+    -e DB_URL="$DB_URL" \
     backend
 
 # Cleanup venv
