@@ -3,13 +3,18 @@ This is Wilma Bootstrap, ready to set stuff up!
 
 This setup requires:
 - a UNIX-like environment (Linux/macOS/WSL)
-- Docker installed
+- Docker installed and running (your user must be allowed to use it)
 - git installed
 - make installed
+- python3 installed, including the `venv` module (`python3-venv` on Debian/Ubuntu)
+- `crontab` (optional) — only needed to auto-install certificate renewal when using Let's Encrypt
+
+The script checks all of these at startup and aborts with an explanatory message if
+anything is missing.
 
 You will want to ask your network administrator for a domain as you will be asked to provide one. Furthermore, you'll need a subdomain: keycloak.<your-domain>. Ask your network team to route both to your host.
 
-For testing purposes, you may simply input "localhost" and use the simple http setup.
+For testing purposes, you may simply choose HTTP only (option 1); it uses `localhost` automatically and does not ask for a domain.
 
 Wilma offers an AI-Service for AI assistance. It currently supports OpenAI-like services and ollama. In case of OpenAI, you will need an API key. Ask your OpenAI administrators for one.
 
@@ -23,22 +28,45 @@ AI-Assistance is purely optional. If it is not needed, you may leave the configu
 ./bootstrap.sh
 ```
 
-Follow the prompts to configure your deployment.
+Follow the prompts to configure your deployment (see [What the script asks you](#what-the-script-asks-you) below).
 
 ## Directory Structure
 
 ```
 .
-├── bootstrap.sh              # Main deployment script
-├── templates/                # Configuration templates
-│   ├── wilma-realm.json      # Wilma realm configuration
-│   ├── nginx-http.conf       # Nginx config for HTTP
-│   ├── nginx-https.conf      # Nginx config for HTTPS (own certs)
-│   └── nginx-https-certbot.conf  # Nginx config for Certbot/Let's Encrypt
-└── README.md                 # This file
+├── bootstrap.sh                     # Main deployment script
+├── templates/                       # Configuration templates
+│   ├── wilma-realm.json             # Wilma realm configuration
+│   ├── nginx-http.conf              # Nginx config for HTTP
+│   ├── nginx-https.conf             # Nginx config for HTTPS (own certs)
+│   ├── nginx-https-certbot.conf     # Nginx config for Certbot/Let's Encrypt
+│   └── nginx-certbot-temp.conf      # Temporary Nginx config used during the ACME challenge (internal)
+└── README.md                        # This file
 ```
 
-After running the script, a `wilma-stack/` directory will be created with all source code and final configuration.
+After running the script, a `wilma-stack/` directory will be created with all source
+code (cloned repositories) and the final generated configuration.
+
+## What the script asks you
+
+The script prompts for configuration in this order:
+
+1. **HTTPS configuration** — choose one of three options (see [Deployment Options](#deployment-options)).
+   For options 2 and 3 you are asked for your base domain; option 1 uses `localhost`
+   automatically.
+2. **AI-Service configuration**
+   - Provider type `[openai/ollama]` (default: `openai`)
+   - OpenAI API key (only asked when provider type is `openai`)
+   - Provider base URL (optional, press Enter to skip)
+   - Model (default: `gpt-3.5-turbo`)
+3. **Keycloak configuration**
+   - Admin username (default: `admin`)
+   - Admin password (entered twice for confirmation)
+   - Username for the first Wilma realm user
+   - Password for the first Wilma realm user (entered twice for confirmation)
+
+There is **no separate database prompt** — the bundled PostgreSQL databases are
+created automatically by the script.
 
 ## Customization Before Deployment
 
@@ -47,7 +75,10 @@ After running the script, a `wilma-stack/` directory will be created with all so
 Edit `templates/wilma-realm.json` to customize:
 - Configure realm settings
 - Set up roles and permissions
-- Add default users
+- Add default clients/users
+
+The first realm user you enter during the prompts is injected into this realm
+automatically; you do not need to add it to the template.
 
 **Available variables:**
 - `${DOMAIN}` - Your domain name
@@ -66,7 +97,8 @@ Edit the appropriate template file:
 ## Deployment Options
 
 ### Option 1: HTTP Only
-Best for development or internal networks.
+Best for development or internal networks. Uses `localhost` automatically — you are
+**not** asked for a domain.
 
 ```
 Choose option [1-3]: 1
@@ -74,23 +106,27 @@ Choose option [1-3]: 1
 
 ### Option 2: HTTPS with Your Own Certificates
 Use this if you already have SSL certificates (e.g., from your organization's CA).
+`localhost` is allowed here (e.g. for a self-signed local HTTPS setup).
 
 ```
 Choose option [1-3]: 2
+Enter your domain name (e.g., example.com): example.com
 Path to SSL certificate file: /path/to/certificate.crt
 Path to SSL certificate key file: /path/to/private.key
 ```
 
 ### Option 3: HTTPS with Certbot/Let's Encrypt
 Automatic SSL certificates from Let's Encrypt (recommended for production).
+A real, public domain is required — `localhost` is rejected here.
 
 **Prerequisites:**
-- Domain DNS A records pointing to your server's public IP
+- DNS A records for **both** `<domain>` and `keycloak.<domain>` pointing to your server's public IP
 - Ports 80 and 443 accessible from the internet
 - Valid email address for Let's Encrypt notifications
 
 ```
 Choose option [1-3]: 3
+Enter your domain name (e.g., example.com): example.com
 Enter email for Let's Encrypt notifications: admin@example.com
 ```
 
@@ -118,42 +154,39 @@ docker exec wilma-nginx nginx -s reload
 
 If you chose Certbot, a renewal script is created at `wilma-stack/renew-certs.sh`.
 
-**Manual renewal:**
+**Automatic renewal:** the script installs a cron job automatically (if `crontab` is
+available) that runs the renewal twice daily (`0 0,12 * * *`) and logs to
+`wilma-stack/renew.log`. No further action is required.
+
+If `crontab` is not available, the renewal script is still created but not scheduled —
+run it periodically yourself (e.g. via a systemd timer).
+
+**Manual renewal at any time:**
 ```bash
 cd wilma-stack
 ./renew-certs.sh
-```
-
-**Automatic renewal with cron:**
-```bash
-# Edit crontab
-crontab -e
-
-# Add this line (runs monthly on the 1st at midnight)
-0 0 1 * * cd /path/to/wilma-stack && ./renew-certs.sh >> renew.log 2>&1
 ```
 
 ## Services
 
 After deployment, the following services are available:
 
-- **Frontend:** `http(s)://your-domain.com`
-- **Keycloak:** `http(s)://keycloak.your-domain.com` (admin/admin)
-- **Backend:** `http://localhost:8000`
-- **RabbitMQ Management:** `http://localhost:15672` (guest/guest)
+- **Frontend:** `http(s)://<your-domain>` (`http://localhost` for HTTP only)
+- **Keycloak:** `http(s)://keycloak.<your-domain>` (admin user: the username you chose during setup)
+- **Backend:** `http://localhost:8000` (bound to loopback only, not exposed publicly)
+- **RabbitMQ Management:** `http://127.0.0.1:15672` (`wilma`/`wilma`, local only)
 
 ## Manual Steps After Deployment
 
-1. Access Keycloak at your configured URL
-2. Login with username `admin` and password `admin`
-3. Create a permanent admin user with a strong password
-4. Create users under the `wilma` realm
-5. **Important:** Delete or disable the default admin account
+1. Access Keycloak at your configured URL.
+2. Log in with the admin username and password you set during the prompts.
+3. The first Wilma realm user you entered during setup can log in to the frontend.
+4. Add more realm users anytime in the admin console under realm `Wilma`.
 
 ## Security Recommendations
 
-1. **Change default passwords** immediately after deployment
-2. **Use HTTPS** in production (Option 2 or 3)
-3. **Keep certificates up to date** (auto-renew if using Certbot)
-4. **Restrict RabbitMQ** management interface to localhost only
-5. **Configure firewall** to only allow necessary ports (80, 443)
+1. **Use strong passwords** for the Keycloak admin and realm users when prompted.
+2. **Use HTTPS** in production (Option 2 or 3).
+3. **Keep certificates up to date** (auto-renewed via cron if using Certbot).
+4. **RabbitMQ** management is already restricted to localhost (`127.0.0.1:15672`).
+5. **Configure your firewall** to only allow necessary ports (80, 443).
