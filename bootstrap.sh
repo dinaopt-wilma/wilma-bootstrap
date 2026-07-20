@@ -365,7 +365,10 @@ docker run -d \
     --restart unless-stopped \
     -p 127.0.0.1:8000:8000 \
     -e MULTIUSER=false \
+    -e AUTH_CHECK=true \
     -e KEYCLOAK_BASE_URL="$KEYCLOAK_BACKEND_BASE_URL" \
+    -e KEYCLOAK_REALM=wilma \
+    -e KEYCLOAK_CLIENT_ID=wilma-frontend \
     -e DB_URL="$BACKEND_DB_URL" \
     backend
 
@@ -383,6 +386,9 @@ docker run -d \
     --network wilma-network \
     --restart unless-stopped \
     -e KEYCLOAK_URL="$KEYCLOAK_BASE_URL/" \
+    -e KEYCLOAK_REALM="wilma" \
+    -e KEYCLOAK_CLIENT_ID="wilma-frontend" \
+    -e ENABLE_AUTH="1" \
     -e API_URL="http://wilma-backend:8000/" \
     -e RABBITMQ_URL="$RABBITMQ_URL" \
     frontend
