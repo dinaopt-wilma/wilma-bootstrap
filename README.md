@@ -183,6 +183,49 @@ After deployment, the following services are available:
 3. The first Wilma realm user you entered during setup can log in to the frontend.
 4. Add more realm users anytime in the admin console under realm `Wilma`.
 
+## Uninstalling / Removing the Stack
+
+The following block removes **everything** the bootstrap created. It is safe to run at
+any time and in any state — containers that were never created or are already stopped
+are simply skipped, so you do **not** need to know which parts of the stack are
+currently running. Run it from the directory that contains `bootstrap.sh`.
+
+> **Warning:** this deletes all data (Keycloak realm, users, application database) and
+> the issued SSL certificates. Back up anything you still need first.
+
+```bash
+# 1. Stop and remove all Wilma containers (-v also drops their anonymous volumes)
+docker rm -fv wilma-nginx wilma-nginx-temp wilma-frontend wilma-backend \
+              wilma-keycloak wilma-keycloak-db wilma_db \
+              wilma-ai-service wilma-lexservice wilma-rabbitmq 2>/dev/null || true
+
+# 2. Remove the persistent Keycloak database volume
+docker volume rm wilma-keycloak-db-data 2>/dev/null || true
+
+# 3. Remove the Docker network
+docker network rm wilma-network 2>/dev/null || true
+
+# 4. Remove the images built by the bootstrap (optional)
+docker rmi -f frontend backend ai-service lexservice 2>/dev/null || true
+
+# 5. Remove the certificate renewal cron job (only present for Certbot deployments)
+if crontab -l >/dev/null 2>&1; then
+    crontab -l 2>/dev/null | grep -v -F 'renew-certs.sh' | crontab -
+fi
+
+# 6. Remove the generated stack directory (sources, config, certificates, logs)
+#    sudo is required because Certbot writes its files as root
+sudo rm -rf wilma-stack
+```
+
+Afterwards the host only contains this repository (`bootstrap.sh`, `templates/`,
+`README.md`) again — running `./bootstrap.sh` gives you a clean, fresh deployment.
+
+The base images pulled from Docker Hub (`postgres`, `nginx:latest`,
+`rabbitmq:3-management`, `quay.io/keycloak/keycloak:latest`, `certbot/certbot`) are
+intentionally kept, since other projects on the same host may use them. Remove them
+with `docker image prune -a` if you want to reclaim that disk space as well.
+
 ## Security Recommendations
 
 1. **Use strong passwords** for the Keycloak admin and realm users when prompted.
