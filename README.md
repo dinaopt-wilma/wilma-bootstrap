@@ -1,6 +1,12 @@
 # Wilma Bootstrap
 This is Wilma Bootstrap, ready to set stuff up!
 
+This is the tool for conducting dual sustainability analyses intuitively and successfully.
+
+It helps you identify the most important sustainability issues for your organisation in a participatory and effective manner, enabling you to focus on what really matters.
+
+In a sustainability report, a sustainability analysis is essential for evaluating the importance of specific sustainability issues to a company. Following the introduction of the European Sustainability Reporting Standards (ESRS), the dual materiality analysis has become mandatory. A materiality analysis is also worthwhile in the context of voluntary sustainability reporting (e.g. VS).
+
 This setup requires:
 - a UNIX-like environment (Linux/macOS/WSL)
 - Docker installed and running (your user must be allowed to use it)
