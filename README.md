@@ -19,7 +19,7 @@ This is the Wilma Bootstrap, ready to set everything up!
 **Installation unter Windows:** [Schritt-für-Schritt-Anleitung auf Deutsch](INSTALL-WINDOWS.de.md)<br>
 **Installing on Windows:** [step-by-step guide in English](INSTALL-WINDOWS.md)
 
-> **Maintenance status:** This repository is no longer actively maintained.
+> **Maintenance status:** This repository is no longer actively maintained. Last updated in October 2026.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -328,7 +328,7 @@ with `docker image prune -a` if you want to reclaim that disk space as well.
 5. **Configure your firewall** to only allow necessary ports (80, 443).
 
 ## Authors
-Wilma was developed at Westfälische Hochschule in the research project DiNaOpt4KMU by: 
+Wilma was developed at the Westphalian University of Applied Sciences in the research project DiNaOpt4KMU by: 
 - Agnes Widera
 - Calvin Hünting
 - Yannik Knist
