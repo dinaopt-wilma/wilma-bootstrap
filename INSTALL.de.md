@@ -1,23 +1,28 @@
-# Wilma unter Windows installieren
+# Wilma installieren
 
-*[English version](INSTALL-WINDOWS.md)*
+*[English version](INSTALL.md)*
 
-Wilma kann entweder lokal auf einem einzelnen Windows-Computer installiert werden (Wilma ist danach nur
-auf diesem Computer erreichbar) ODER auf einem Server (IT-Kenntnisse / Support ist dafür empfehlenswert).
+Wilma läuft unter Windows und Linux. Unter Windows wird Wilma lokal auf einem
+einzelnen Computer installiert und ist danach nur auf diesem Computer
+erreichbar. Unter Linux ist auch eine Installation auf einem Server möglich;
+IT-Kenntnisse bzw. Support sind dafür empfehlenswert.
 
 Voraussetzungen:
 
-- Windows 10 oder 11 (64 Bit) mit Administratorrechten
+- Windows mit Administratorrechten, oder Linux
 - Mindestens 8 GB Arbeitsspeicher und etwa 15 GB freier Speicherplatz
+  (davon etwa 11 GB für Wilma, der Rest unter Windows für Ubuntu und Docker
+  Desktop)
 - Internetverbindung
 
-Die Installation dauert beim ersten Mal etwa 30 bis 60 Minuten.
+Die Installation dauert beim ersten Mal etwa 30 bis 60 Minuten, davon etwa
+10 bis 20 Minuten für Wilma selbst (Schritt 4).
 
-Wilma benötigt eine Linux-Umgebung und Docker. Unter Windows werden dafür in den
-Schritten 1 bis 3 installiert:
+Wilma benötigt eine Linux-Umgebung und Docker. Dafür werden in den Schritten
+1 bis 3 installiert:
 
-- **Ubuntu mit WSL** als Linux-Umgebung (Schritt 1)
-- **Docker Desktop** als Docker-Umgebung (Schritt 2)
+- **Ubuntu mit WSL** als Linux-Umgebung (Schritt 1, nur unter Windows)
+- **Docker** (Schritt 2)
 - Die Hilfsprogramme 'git', 'make' und 'python3-venv' (Schritt 3)
 
 Wenn diese Programme bereits vorhanden sind, weiter mit Schritt 4. Die vollständige
@@ -28,7 +33,7 @@ kopieren, mit der rechten Maustaste (oder Strg+Umschalt+V) in das Fenster
 einfügen und mit Enter bestätigen. Passwörter werden bei der Eingabe nicht
 angezeigt.
 
-## 1. WSL installieren
+## 1. WSL installieren (nur Windows)
 
 1. Rechtsklick auf das Windows-Startsymbol (oder **Windows-Taste + X**) →
    **Terminal (Administrator)** bzw. **Windows PowerShell (Administrator)**.
@@ -48,7 +53,9 @@ Alle weiteren Befehle werden in diesem Ubuntu-Fenster eingegeben, nicht in
 PowerShell oder der Eingabeaufforderung (cmd). Das Ubuntu-Fenster ist an der
 Eingabezeile zu erkennen, die mit `$` endet.
 
-## 2. Docker Desktop installieren
+## 2. Docker installieren
+
+### Windows: Docker Desktop
 
 1. [Docker Desktop for Windows](https://www.docker.com/products/docker-desktop/)
    herunterladen und mit den Standardeinstellungen installieren.
@@ -64,19 +71,31 @@ Docker Desktop ist für kleine Unternehmen kostenlos, größere Unternehmen
 benötigen ein kostenpflichtiges Abonnement (siehe Nutzungsbedingungen von
 Docker).
 
+### Linux: Docker Engine
+
+1. Docker Engine nach der [Anleitung von Docker](https://docs.docker.com/engine/install/)
+   für die eigene Distribution installieren.
+2. Docker ohne `sudo` nutzbar machen und beim Systemstart starten lassen, siehe
+   [Schritte nach der Installation](https://docs.docker.com/engine/install/linux-postinstall/).
+
 ## 3. Programme installieren
 
-Ubuntu-Fenster öffnen und folgendes eingeben:
+Ubuntu-Fenster (unter Linux: Terminal) öffnen und folgendes eingeben:
 
 ```bash
 sudo apt update && sudo apt install -y git make python3-venv
 ```
 
-Bei der Passwortabfrage das Ubuntu-Passwort aus Schritt 1 eingeben.
+Bei der Passwortabfrage das Ubuntu-Passwort aus Schritt 1 eingeben (unter Linux
+das eigene Benutzerpasswort).
+
+Der Befehl gilt für Ubuntu und Debian. Unter anderen Linux-Distributionen git,
+make und python3 mit dem Modul `venv` über die jeweilige Paketverwaltung
+installieren.
 
 ## 4. Wilma installieren
 
-Ubuntu-Fenster öffnen und folgendes eingeben:
+Ubuntu-Fenster (unter Linux: Terminal) öffnen und folgendes eingeben:
 
 ```bash
 cd ~ && git clone https://github.com/dinaopt/bootstrap.git && cd bootstrap && bash bootstrap.sh
@@ -86,7 +105,7 @@ Das Skript stellt einige Fragen, mit 'ENTER' kann die Eingabe übersprungen werd
 
 | Frage | Eingabe |
 |---|---|
-| Choose option [1-3] | z. B. `1` (bei lokaler Anwendung) |
+| Choose option [1-3] | `1` für eine lokale Installation; `2` oder `3` für einen Server mit eigener Domain und HTTPS (siehe [README](README.md#deployment-options)) |
 | Provider type | Enter |
 | OpenAI API key | Enter |
 | Provider base URL | Enter |
@@ -109,13 +128,15 @@ Bis dahin das Fenster nicht schließen, auch wenn sich längere Zeit nichts tut.
 
 ## 5. Wilma öffnen
 
-**http://localhost** im Browser öffnen und mit dem ersten Benutzer ('first user') aus
-Schritt 4 anmelden. Bei der ersten Anmeldung fragt Keycloak nach E-Mail-Adresse, Vorname und
-Nachname. Die E-Mail-Adresse wird nicht überprüft.
+**http://localhost** (auf einem Server: die eigene Domain) im Browser öffnen und
+mit dem ersten Benutzer ('first user') aus Schritt 4 anmelden. Bei der ersten
+Anmeldung fragt Keycloak nach E-Mail-Adresse, Vorname und Nachname. Die
+E-Mail-Adresse wird nicht überprüft.
 
 ### Weitere Benutzer anlegen
 
-1. **http://keycloak.localhost** öffnen und als `admin` anmelden.
+1. **http://keycloak.localhost** (auf einem Server: `keycloak.<eigene-Domain>`)
+   öffnen und als `admin` anmelden.
 2. Oben links im Auswahlmenü den Realm **Wilma** auswählen.
 3. **Users** → **Add user**, Benutzernamen eingeben (optional auch E-Mail, Vor-
    und Nachname) → **Create**.
@@ -127,13 +148,17 @@ Alle Benutzer arbeiten in derselben Wilma-Instanz und sehen dieselben Daten.
 
 ## 6. Wilma beenden und starten
 
-Wilma läuft, solange Docker Desktop läuft.
+Unter Windows läuft Wilma, solange Docker Desktop läuft.
 
-Zum Beenden von Wilma: Rechtsklick auf das Docker-Symbol in der
-Taskleiste → **Quit Docker Desktop**.
+- Zum Beenden von Wilma: Rechtsklick auf das Docker-Symbol in der Taskleiste →
+  **Quit Docker Desktop**.
+- Zum Starten von Wilma: Docker Desktop öffnen, ein bis zwei Minuten warten,
+  **http://localhost** öffnen.
 
-Zum Starten von Wilma: Docker Desktop öffnen, ein bis zwei
-Minuten warten, **http://localhost** öffnen. Die Daten bleiben erhalten.
+Unter Linux startet Wilma mit dem Docker-Dienst, also auch nach einem Neustart
+des Rechners.
+
+Die Daten bleiben jeweils erhalten.
 
 ## Wilma entfernen
 
@@ -151,17 +176,18 @@ sudo rm -rf wilma-stack
 cd ~ && rm -rf ~/bootstrap
 ```
 
-Docker Desktop und Ubuntu lassen sich danach über die Windows-Einstellungen
-deinstallieren.
+Unter Windows lassen sich Docker Desktop und Ubuntu danach über die
+Windows-Einstellungen deinstallieren.
 
 ## Fehlerbehebung
 
 | Problem | Lösung |
 |---|---|
-| `wsl --install` meldet einen Fehler zur Virtualisierung | Virtualisierung im BIOS einschalten lassen (IT fragen). |
-| `Der Befehl "sudo" ist entweder falsch geschrieben oder konnte nicht gefunden werden` o. Ä. | Der Befehl wurde in PowerShell oder cmd eingegeben. Stattdessen das Ubuntu-Fenster öffnen. |
-| `The command 'docker' could not be found` | WSL-Integration in Docker Desktop einschalten (Schritt 2.3), Ubuntu-Fenster neu öffnen. |
-| `docker daemon not reachable` | Docker Desktop starten und auf **Engine running** warten. |
+| `wsl --install` meldet einen Fehler zur Virtualisierung (Windows) | Virtualisierung im BIOS einschalten lassen (IT fragen). |
+| `Der Befehl "sudo" ist entweder falsch geschrieben oder konnte nicht gefunden werden` o. Ä. (Windows) | Der Befehl wurde in PowerShell oder cmd eingegeben. Stattdessen das Ubuntu-Fenster öffnen. |
+| `The command 'docker' could not be found` | Windows: WSL-Integration in Docker Desktop einschalten (Schritt 2), Ubuntu-Fenster neu öffnen. Linux: Docker Engine installieren (Schritt 2). |
+| `docker daemon not reachable` | Windows: Docker Desktop starten und auf **Engine running** warten. Linux: `sudo systemctl start docker`. |
+| Das Skript meldet, dass der Benutzer Docker nicht nutzen darf (Linux) | Docker ohne `sudo` nutzbar machen (Schritt 2), danach ab- und wieder anmelden. |
 | `destination path 'bootstrap' already exists` oder `container name "/wilma-..." is already in use` | Frühere Installation wie unter „Wilma entfernen" löschen und Schritt 4 wiederholen. |
-| Installation sehr langsam | Befehl aus Schritt 4 unverändert verwenden. `cd ~` sorgt dafür, dass im Linux-Dateisystem statt auf dem Windows-Laufwerk installiert wird. |
+| Installation sehr langsam (Windows) | Befehl aus Schritt 4 unverändert verwenden. `cd ~` sorgt dafür, dass im Linux-Dateisystem statt auf dem Windows-Laufwerk installiert wird. |
 | `http://localhost` nicht erreichbar | Ein bis zwei Minuten warten und neu laden. |

@@ -16,10 +16,10 @@ __        ___ _
 
 This is the Wilma Bootstrap, ready to set everything up!
 
-**Installation unter Windows:** [Schritt-für-Schritt-Anleitung auf Deutsch](INSTALL-WINDOWS.de.md)<br>
-**Installing on Windows:** [step-by-step guide in English](INSTALL-WINDOWS.md)
+**Installationsanleitung (Windows und Linux):** [Schritt für Schritt auf Deutsch](INSTALL.de.md)<br>
+**Installation guide (Windows and Linux):** [step by step in English](INSTALL.md)
 
-> **Maintenance status:** This repository is no longer actively maintained. Last updated in October 2026.
+> **Maintenance status:** This repository is no longer actively maintained.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -54,9 +54,8 @@ This setup requires:
 The script checks all of these at startup and aborts with an explanatory message if
 anything is missing.
 
-For a step-by-step guide on Windows that also installs these prerequisites, see
-[INSTALL-WINDOWS.md](INSTALL-WINDOWS.md)
-(German: [INSTALL-WINDOWS.de.md](INSTALL-WINDOWS.de.md)).
+For a step-by-step guide on Windows and Linux that also installs these
+prerequisites, see [INSTALL.md](INSTALL.md) (German: [INSTALL.de.md](INSTALL.de.md)).
 
 For a local installation on a single computer, choose HTTP only (option 1); it uses
 `localhost` automatically and does not ask for a domain.
@@ -95,8 +94,8 @@ Follow the prompts to configure your deployment (see [What the script asks you](
 │   ├── nginx-https-certbot.conf     # Nginx config for Certbot/Let's Encrypt
 │   └── nginx-certbot-temp.conf      # Temporary Nginx config used during the ACME challenge (internal)
 ├── docs/                            # Funding logo and images for the installation guides
-├── INSTALL-WINDOWS.md               # Step-by-step installation guide for Windows (English)
-├── INSTALL-WINDOWS.de.md            # Step-by-step installation guide for Windows (German)
+├── INSTALL.md                       # Step-by-step installation guide (English)
+├── INSTALL.de.md                    # Step-by-step installation guide (German)
 └── README.md                        # This file
 ```
 
@@ -326,12 +325,6 @@ with `docker image prune -a` if you want to reclaim that disk space as well.
 3. **Keep certificates up to date** (auto-renewed via cron if using Certbot).
 4. **RabbitMQ** management is already restricted to localhost (`127.0.0.1:15672`).
 5. **Configure your firewall** to only allow necessary ports (80, 443).
-
-## Authors
-Wilma was developed at the Westphalian University of Applied Sciences in the research project DiNaOpt4KMU by: 
-- Agnes Widera
-- Calvin Hünting
-- Yannik Knist
 
 ## Licence
 
