@@ -16,8 +16,8 @@ __        ___ _
 
 This is the Wilma Bootstrap, ready to set everything up!
 
-**Installationsanleitung (Windows und Linux):** [Schritt für Schritt auf Deutsch](INSTALL.de.md)<br>
-**Installation guide (Windows and Linux):** [step by step in English](INSTALL.md)
+**Installationsanleitung:** [Schritt für Schritt auf Deutsch](INSTALL.de.md)<br>
+**Installation guide:** [step by step in English](INSTALL.md)
 
 > **Maintenance status:** This repository is no longer actively maintained.
 

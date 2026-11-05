@@ -4,8 +4,7 @@
 
 Wilma läuft unter Windows und Linux. Unter Windows wird Wilma lokal auf einem
 einzelnen Computer installiert und ist danach nur auf diesem Computer
-erreichbar. Unter Linux ist auch eine Installation auf einem Server möglich;
-IT-Kenntnisse bzw. Support sind dafür empfehlenswert.
+erreichbar. Unter Linux ist auch eine Installation auf einem Server möglich (IT-Kenntnisse bzw. Support sind dafür empfehlenswert).
 
 Voraussetzungen:
 
