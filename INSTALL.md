@@ -9,7 +9,7 @@ also be installed on a server; IT knowledge or support is recommended for this.
 Requirements:
 
 - Windows with administrator rights, or Linux
-- at least 8 GB of RAM and about 15 GB of free disk space (about 11 GB for
+- at least 8 GB (Windows) or 4GB (Linux) of RAM and about 15 GB of free disk space (about 11 GB for
   Wilma, the rest on Windows for Ubuntu and Docker Desktop)
 - internet connection
 

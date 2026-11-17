@@ -9,7 +9,7 @@ erreichbar. Unter Linux ist auch eine Installation auf einem Server möglich (IT
 Voraussetzungen:
 
 - Windows mit Administratorrechten, oder Linux
-- Mindestens 8 GB Arbeitsspeicher und etwa 15 GB freier Speicherplatz
+- Mindestens 8 GB (Windows) oder 4GB (Linux) Arbeitsspeicher und etwa 15 GB freier Speicherplatz
   (davon etwa 11 GB für Wilma, der Rest unter Windows für Ubuntu und Docker
   Desktop)
 - Internetverbindung
