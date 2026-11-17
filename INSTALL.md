@@ -90,7 +90,7 @@ git, make and python3 with the `venv` module using your package manager.
 Open the Ubuntu window (on Linux: a terminal) and enter:
 
 ```bash
-cd ~ && git clone https://github.com/dinaopt-wilma/bootstrap.git && cd bootstrap && bash bootstrap.sh
+cd ~ && git clone https://github.com/dinaopt-wilma/wilma-bootstrap.git && cd wilma-bootstrap && bash bootstrap.sh
 ```
 
 The script asks a few questions; press 'ENTER' to skip an input:

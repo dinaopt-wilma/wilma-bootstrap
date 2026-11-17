@@ -58,10 +58,10 @@ fi
 echo "  All prerequisites satisfied."
 echo ""
 
-LEXSERVICE_REPO="https://github.com/dinaopt-wilma/lexservice.git"
-AISERVICE_REPO="https://github.com/dinaopt-wilma/ai-service.git"
+LEXSERVICE_REPO="https://github.com/dinaopt-wilma/wilma-lexservice.git"
+AISERVICE_REPO="https://github.com/dinaopt-wilma/wilma-ai-service.git"
 BACKEND_REPO="https://github.com/dinaopt-wilma/wilma-backend.git"
-FRONTEND_REPO="https://github.com/dinaopt-wilma/wilma.git"
+FRONTEND_REPO="https://github.com/dinaopt-wilma/wilma-frontend.git"
 
 # Check that template files exist
 if [ ! -f "$SCRIPT_DIR/templates/wilma-realm.json" ]; then
@@ -212,10 +212,10 @@ mkdir -p config
 # Clone repositories
 echo ""
 echo "=== Cloning repositories ==="
-[ -d "lexservice" ] || git clone "$LEXSERVICE_REPO" lexservice
-[ -d "ai-service" ] || git clone "$AISERVICE_REPO" ai-service
-[ -d "backend" ] || git clone "$BACKEND_REPO" backend
-[ -d "frontend" ] || git clone "$FRONTEND_REPO" frontend
+[ -d "wilma-lexservice" ] || git clone "$LEXSERVICE_REPO" wilma-lexservice
+[ -d "wilma-ai-service" ] || git clone "$AISERVICE_REPO" wilma-ai-service
+[ -d "wilma-backend" ] || git clone "$BACKEND_REPO" wilma-backend
+[ -d "wilma-frontend" ] || git clone "$FRONTEND_REPO" wilma-frontend
 
 echo ""
 echo "=== Creating Docker network ==="
@@ -238,7 +238,7 @@ docker run -d \
 # Build and deploy lexservice
 echo ""
 echo "=== Building and deploying lexservice ==="
-cd lexservice
+cd wilma-lexservice
 docker build -t lexservice -f docker/Dockerfile .
 docker run -d \
     --name wilma-lexservice \
@@ -252,7 +252,7 @@ cd ..
 # Build and deploy AI-Service
 echo ""
 echo "=== Building and deploying AI-Service ==="
-cd ai-service
+cd wilma-ai-service
 docker build -t ai-service .
 docker run -d \
     --name wilma-ai-service \
@@ -335,7 +335,7 @@ docker run -d \
 # Setup and deploy Backend
 echo ""
 echo "=== Setting up Backend ==="
-cd backend
+cd wilma-backend
 
 # Create temporary venv and install requirements
 echo "Installing Python dependencies..."
@@ -379,7 +379,7 @@ cd ..
 # Build and deploy Frontend
 echo ""
 echo "=== Building and deploying Frontend ==="
-cd frontend
+cd wilma-frontend
 docker build -t frontend .
 docker run -d \
     --name wilma-frontend \

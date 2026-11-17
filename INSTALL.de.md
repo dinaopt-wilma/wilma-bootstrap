@@ -95,7 +95,7 @@ installieren.
 Ubuntu-Fenster (unter Linux: Terminal) öffnen und folgendes eingeben:
 
 ```bash
-cd ~ && git clone https://github.com/dinaopt-wilma/bootstrap.git && cd bootstrap && bash bootstrap.sh
+cd ~ && git clone https://github.com/dinaopt-wilma/wilma-bootstrap.git && cd wilma-bootstrap && bash bootstrap.sh
 ```
 
 Das Skript stellt einige Fragen, mit 'ENTER' kann die Eingabe übersprungen werden:

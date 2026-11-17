@@ -35,11 +35,12 @@ This repo holds the setup script for Wilma. It clones the other four repositorie
 
 | Repo | Purpose |
 |------|---------|
-| [`bootstrap`](https://github.com/dinaopt-wilma/bootstrap) | Automated setup of the whole stack (this repo) |
-| [`wilma`](https://github.com/dinaopt-wilma/wilma) | Web interface |
+| [`wilma-bootstrap`](https://github.com/dinaopt-wilma/wilma-bootstrap) | Automated setup of the whole stack (this repo) |
+| [`wilma-frontend`](https://github.com/dinaopt-wilma/wilma-frontend) | Web interface |
 | [`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend) | API and data layer |
-| [`ai-service`](https://github.com/dinaopt-wilma/ai-service) | Optional AI assistance |
-| [`lexservice`](https://github.com/dinaopt-wilma/lexservice) | Lexicon and definition lookup |
+| [`wilma-ai-service`](https://github.com/dinaopt-wilma/wilma-ai-service) | Optional AI assistance |
+| [`wilma-lexservice`](https://github.com/dinaopt-wilma/wilma-lexservice) | Lexicon and definition lookup |
+
 
 ## Requirements
 
