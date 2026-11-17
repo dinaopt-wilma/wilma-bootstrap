@@ -58,10 +58,10 @@ fi
 echo "  All prerequisites satisfied."
 echo ""
 
-LEXSERVICE_REPO="https://github.com/dinaopt/lexservice.git"
-AISERVICE_REPO="https://github.com/dinaopt/ai-service.git"
-BACKEND_REPO="https://github.com/dinaopt/wilma-backend.git"
-FRONTEND_REPO="https://github.com/dinaopt/wilma.git"
+LEXSERVICE_REPO="https://github.com/dinaopt-wilma/lexservice.git"
+AISERVICE_REPO="https://github.com/dinaopt-wilma/ai-service.git"
+BACKEND_REPO="https://github.com/dinaopt-wilma/wilma-backend.git"
+FRONTEND_REPO="https://github.com/dinaopt-wilma/wilma.git"
 
 # Check that template files exist
 if [ ! -f "$SCRIPT_DIR/templates/wilma-realm.json" ]; then
