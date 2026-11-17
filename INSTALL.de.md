@@ -2,13 +2,11 @@
 
 *[English version](INSTALL.md)*
 
-Wilma läuft unter Windows und Linux. Unter Windows wird Wilma lokal auf einem
-einzelnen Computer installiert und ist danach nur auf diesem Computer
-erreichbar. Unter Linux ist auch eine Installation auf einem Server möglich (IT-Kenntnisse bzw. Support sind dafür empfehlenswert).
+Wilma ist sowohl unter Windows als auch unter Linux verfügbar. Unter Windows wird Wilma lokal auf einem Computer installiert und kann anschließend ausschließlich auf diesem genutzt werden. Unter Linux ist zusätzlich eine Installation auf einem Server möglich, sodass Wilma auch zentral bereitgestellt werden kann. Für die Serverinstallation sind entsprechende IT-Kenntnisse oder technische Unterstützung empfehlenswert.
 
 Voraussetzungen:
 
-- Windows mit Administratorrechten, oder Linux
+- Windows mit Administratorrechten oder Linux
 - Mindestens 8 GB (Windows) oder 4GB (Linux) Arbeitsspeicher und etwa 15 GB freier Speicherplatz
   (davon etwa 11 GB für Wilma, der Rest unter Windows für Ubuntu und Docker
   Desktop)
