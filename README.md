@@ -327,6 +327,12 @@ with `docker image prune -a` if you want to reclaim that disk space as well.
 4. **RabbitMQ** management is already restricted to localhost (`127.0.0.1:15672`).
 5. **Configure your firewall** to only allow necessary ports (80, 443).
 
+## Authors
+Wilma was developed at the Westphalian University of Applied Sciences in the research project DiNaOpt4KMU by: 
+- Agnes Widera
+- Calvin Hünting
+- Yannik Knist
+
 ## Licence
 
 Copyright © 2024–2027, Westfälische Hochschule; Neidenburger Straße 43,
