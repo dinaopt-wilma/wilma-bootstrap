@@ -406,6 +406,9 @@ if [ "$USE_CERTBOT" = true ]; then
     sed -e "s|\${DOMAIN}|$DOMAIN|g" \
         "$SCRIPT_DIR/templates/nginx-certbot-temp.conf" > config/nginx-temp.conf
 
+    # Pull latest nginx image
+    docker pull nginx:latest
+
     # Start Nginx temporarily for Certbot
     docker run -d \
         --name wilma-nginx-temp \
@@ -466,6 +469,7 @@ fi
 # Deploy Nginx
 echo ""
 echo "=== Deploying Nginx ==="
+docker pull nginx:latest
 docker run -d \
     --name wilma-nginx \
     --network wilma-network \
