@@ -19,7 +19,7 @@ This is the Wilma Bootstrap, ready to set everything up!
 **Installationsanleitung:** [Schritt für Schritt auf Deutsch](INSTALL.de.md)<br>
 **Installation guide:** [step by step in English](INSTALL.md)
 
-> **Maintenance status:** This repository is no longer actively maintained.
+> **Maintenance status:** This repository is no longer actively maintained. Last updated in November 2026.
 
 Funded by the European Union and the State of North Rhine-Westphalia
 (EFRE/JTF NRW 2021–2027). See [Funding notice](#funding-notice) for details.
@@ -114,7 +114,7 @@ The script prompts for configuration in this order:
    - Provider type `[openai/ollama]` (default: `openai`)
    - OpenAI API key (only asked when provider type is `openai`)
    - Provider base URL (optional, press Enter to skip)
-   - Model (default: `gpt-3.5-turbo`)
+   - Model (default: `gpt-5.6-terra`)
 3. **Keycloak configuration**
    - Admin username (default: `admin`)
    - Admin password (entered twice for confirmation)
@@ -259,7 +259,7 @@ the version saved last is kept without warning. Agree on who edits which section
 ### Separate data per user
 
 The backend can also create a separate database for each user (multiuser mode, see
-[`wilma-backend`](https://github.com/dinaopt/wilma-backend)). To use it, replace the
+[`wilma-backend`](https://github.com/dinaopt-wilma/wilma-backend)). To use it, replace the
 line `-e MULTIUSER=false \` in the backend's `docker run` command in `bootstrap.sh`
 with:
 
@@ -269,7 +269,7 @@ with:
 ```
 
 The backend then starts one PostgreSQL container per user (`db_<user-id>`, host
-ports 5400–5500, no password). Do not expose these ports publicly. Remove the
+ports 5400–5500 on `127.0.0.1` only, no password). Remove the
 containers with:
 
 ```bash
@@ -314,8 +314,8 @@ sudo rm -rf wilma-stack
 Afterwards the host only contains this repository again — running `bash bootstrap.sh`
 gives you a clean, fresh deployment.
 
-The base images pulled from Docker Hub (`postgres`, `nginx:latest`,
-`rabbitmq:3-management`, `quay.io/keycloak/keycloak:latest`, `certbot/certbot`) are
+The base images pulled from Docker Hub (`postgres:18`, `nginx:1.30`,
+`rabbitmq:3-management`, `quay.io/keycloak/keycloak:26.8`, `certbot/certbot`) are
 intentionally kept, since other projects on the same host may use them. Remove them
 with `docker image prune -a` if you want to reclaim that disk space as well.
 
@@ -324,7 +324,7 @@ with `docker image prune -a` if you want to reclaim that disk space as well.
 1. **Use strong passwords** for the Keycloak admin and realm users when prompted.
 2. **Use HTTPS** in production (Option 2 or 3).
 3. **Keep certificates up to date** (auto-renewed via cron if using Certbot).
-4. **RabbitMQ** management is already restricted to localhost (`127.0.0.1:15672`).
+4. **RabbitMQ** management and the **PostgreSQL** database are already restricted to localhost.
 5. **Configure your firewall** to only allow necessary ports (80, 443).
 
 ## Authors

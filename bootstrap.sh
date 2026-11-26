@@ -168,8 +168,8 @@ if [ "$PROVIDER_TYPE" = "openai" ]; then
 fi
 
 read -p "Provider base URL (optional, press enter to skip): " PROVIDER_BASE_URL
-read -p "Model [gpt-3.5-turbo]: " PROVIDER_MODEL
-PROVIDER_MODEL=${PROVIDER_MODEL:-gpt-3.5-turbo}
+read -p "Model [gpt-5.6-terra]: " PROVIDER_MODEL
+PROVIDER_MODEL=${PROVIDER_MODEL:-gpt-5.6-terra}
 
 prompt_password() {
     local _label="$1" _varname="$2" _p1 _p2
@@ -302,7 +302,7 @@ docker run -d \
     -e POSTGRES_USER=keycloak \
     -e POSTGRES_PASSWORD="$KC_DB_PASSWORD" \
     -v wilma-keycloak-db-data:/var/lib/postgresql \
-    postgres
+    postgres:18
 
 echo "Waiting for Keycloak database to become ready..."
 for _ in $(seq 1 30); do
@@ -329,7 +329,7 @@ docker run -d \
     -e KC_HTTP_ENABLED=true \
     -e KC_PROXY_HEADERS=xforwarded \
     -v "$(pwd)/config/wilma-realm.json:/opt/keycloak/data/import/wilma-realm.json" \
-    quay.io/keycloak/keycloak:latest \
+    quay.io/keycloak/keycloak:26.8 \
     start --import-realm
 
 # Setup and deploy Backend
@@ -406,8 +406,8 @@ if [ "$USE_CERTBOT" = true ]; then
     sed -e "s|\${DOMAIN}|$DOMAIN|g" \
         "$SCRIPT_DIR/templates/nginx-certbot-temp.conf" > config/nginx-temp.conf
 
-    # Pull latest nginx image
-    docker pull nginx:latest
+    # Pull current nginx 1.30 image
+    docker pull nginx:1.30
 
     # Start Nginx temporarily for Certbot
     docker run -d \
@@ -416,7 +416,7 @@ if [ "$USE_CERTBOT" = true ]; then
         -p 80:80 \
         -v "$(pwd)/config/nginx-temp.conf:/etc/nginx/nginx.conf:ro" \
         -v "$(pwd)/certbot/www:/var/www/certbot:ro" \
-        nginx:latest
+        nginx:1.30
 
     # Run Certbot
     echo ""
@@ -469,14 +469,14 @@ fi
 # Deploy Nginx
 echo ""
 echo "=== Deploying Nginx ==="
-docker pull nginx:latest
+docker pull nginx:1.30
 docker run -d \
     --name wilma-nginx \
     --network wilma-network \
     --restart unless-stopped \
     $NGINX_PORTS \
     $NGINX_VOLUMES \
-    nginx:latest
+    nginx:1.30
 
 # Create renewal script if using Certbot
 if [ "$USE_CERTBOT" = true ]; then
