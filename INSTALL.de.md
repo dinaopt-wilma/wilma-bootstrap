@@ -161,6 +161,8 @@ Die Daten bleiben jeweils erhalten.
 
 Löscht Wilma mit allen eingegebenen Daten:
 
+Docker Desktop öffnen und dann bei Ubuntu eingeben:
+
 ```bash
 cd ~/bootstrap
 docker rm -fv wilma-nginx wilma-nginx-temp wilma-frontend wilma-backend \
