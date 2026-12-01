@@ -79,8 +79,7 @@ Open the Ubuntu window (on Linux: a terminal) and enter:
 sudo apt update && sudo apt install -y git make python3-venv
 ```
 
-When asked for a password, enter the Ubuntu password from step 1 (on Linux, your
-own user password).
+When asked for a password, enter the Ubuntu password from step 1 (on Linux, your own user password). The password is not shown while typing.
 
 This command applies to Ubuntu and Debian. On other Linux distributions, install
 git, make and python3 with the `venv` module using your package manager.
@@ -103,9 +102,9 @@ The script asks a few questions; press 'ENTER' to skip an input:
 | Provider base URL | Enter |
 | Model | Enter |
 | Keycloak admin username | Enter |
-| Keycloak admin password | choose a password, enter it twice |
+| Keycloak admin password | choose a password, enter it twice (input stays invisible) |
 | Wilma realm - username for the first user | choose a user name, e.g. `test` |
-| Wilma realm - password for the first user | choose a password, enter it twice |
+| Wilma realm - password for the first user | choose a password, enter it twice (input stays invisible) |
 
 ![Answered questions of the installation script](docs/images/bootstrap-questions.png)
 
