@@ -84,7 +84,7 @@ sudo apt update && sudo apt install -y git make python3-venv
 ```
 
 Bei der Passwortabfrage das Ubuntu-Passwort aus Schritt 1 eingeben (unter Linux
-das eigene Benutzerpasswort).
+das eigene Benutzerpasswort). Das Passwort wird beim Tippen nicht angezeigt.
 
 Der Befehl gilt für Ubuntu und Debian. Unter anderen Linux-Distributionen git,
 make und python3 mit dem Modul `venv` über die jeweilige Paketverwaltung
@@ -108,9 +108,9 @@ Das Skript stellt einige Fragen, mit 'ENTER' kann die Eingabe übersprungen werd
 | Provider base URL | Enter |
 | Model | Enter |
 | Keycloak admin username | Enter |
-| Keycloak admin password | Passwort festlegen, zweimal eingeben |
+| Keycloak admin password | Passwort festlegen, zweimal eingeben (Eingabe bleibt unsichtbar) |
 | Wilma realm - username for the first user | Benutzername festlegen, z. B. `test` |
-| Wilma realm - password for the first user | Passwort festlegen, zweimal eingeben |
+| Wilma realm - password for the first user | Passwort festlegen, zweimal eingeben (Eingabe bleibt unsichtbar) |
 
 ![Beantwortete Fragen des Installationsskripts](docs/images/bootstrap-questions.png)
 
