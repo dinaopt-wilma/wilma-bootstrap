@@ -154,15 +154,14 @@ Data is kept in both cases.
 Deletes Wilma including all data entered:
 
 ```bash
-cd ~/bootstrap
+cd ~/wilma-bootstrap
 docker rm -fv wilma-nginx wilma-nginx-temp wilma-frontend wilma-backend \
               wilma-keycloak wilma-keycloak-db wilma_db \
               wilma-ai-service wilma-lexservice wilma-rabbitmq 2>/dev/null || true
 docker volume rm wilma-keycloak-db-data 2>/dev/null || true
 docker network rm wilma-network 2>/dev/null || true
 docker rmi -f frontend backend ai-service lexservice 2>/dev/null || true
-sudo rm -rf wilma-stack
-cd ~ && rm -rf ~/bootstrap
+cd ~ && sudo rm -rf ~/wilma-bootstrap
 ```
 
 On Windows, Docker Desktop and Ubuntu can then be uninstalled through the Windows
