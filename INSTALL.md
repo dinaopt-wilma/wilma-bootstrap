@@ -9,7 +9,7 @@ also be installed on a server; IT knowledge or support is recommended for this.
 Requirements:
 
 - Windows with administrator rights, or Linux
-- at least 8 GB (Windows) or 4GB (Linux) of RAM and about 15 GB of free disk space (about 11 GB for
+- at least 8 GB (Windows) or 4 GB (Linux) of RAM and about 15 GB of free disk space (about 11 GB for
   Wilma, the rest on Windows for Ubuntu and Docker Desktop)
 - internet connection
 
@@ -151,7 +151,8 @@ Data is kept in both cases.
 
 ## Removing Wilma
 
-Deletes Wilma including all data entered:
+Deletes Wilma including all data entered. On Windows, start Docker Desktop first,
+then enter in the Ubuntu window (on Linux: a terminal):
 
 ```bash
 cd ~/wilma-bootstrap
@@ -176,6 +177,8 @@ settings.
 | `The command 'docker' could not be found` | Windows: switch on WSL integration in Docker Desktop (step 2), reopen the Ubuntu window. Linux: install Docker Engine (step 2). |
 | `docker daemon not reachable` | Windows: start Docker Desktop and wait for **Engine running**. Linux: `sudo systemctl start docker`. |
 | The script reports that your user is not allowed to use Docker (Linux) | Make Docker usable without `sudo` (step 2), then log out and back in. |
-| `destination path 'bootstrap' already exists` or `container name "/wilma-..." is already in use` | Remove the earlier installation as described under *Removing Wilma* and repeat step 4. |
+| `destination path 'wilma-bootstrap' already exists` or `container name "/wilma-..." is already in use` | Remove the earlier installation as described under *Removing Wilma* and repeat step 4. |
+| `ports are not available: exposing port TCP 127.0.0.1:5432` | A PostgreSQL database is already running on the computer. Windows: stop the `postgresql…` service under **Services**. Linux: `sudo systemctl stop postgresql`. Then remove Wilma as described under *Removing Wilma* and repeat step 4. |
+| `docker ps` shows `wilma-ai-service` as *Restarting* | Normal without an OpenAI key. Wilma works, just without AI assistance. |
 | Installation is very slow (Windows) | Use the command from step 4 unchanged. `cd ~` ensures the installation runs in the Linux file system instead of on the Windows drive. |
 | `http://localhost` not reachable | Wait one or two minutes and reload. |

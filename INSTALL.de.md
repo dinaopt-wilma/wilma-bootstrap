@@ -7,7 +7,7 @@ Wilma ist sowohl unter Windows als auch unter Linux verfügbar. Unter Windows wi
 Voraussetzungen:
 
 - Windows mit Administratorrechten oder Linux
-- Mindestens 8 GB (Windows) oder 4GB (Linux) Arbeitsspeicher und etwa 15 GB freier Speicherplatz
+- Mindestens 8 GB (Windows) oder 4 GB (Linux) Arbeitsspeicher und etwa 15 GB freier Speicherplatz
   (davon etwa 11 GB für Wilma, der Rest unter Windows für Ubuntu und Docker
   Desktop)
 - Internetverbindung
@@ -159,9 +159,8 @@ Die Daten bleiben jeweils erhalten.
 
 ## Wilma entfernen
 
-Löscht Wilma mit allen eingegebenen Daten:
-
-Docker Desktop öffnen und dann bei Ubuntu eingeben:
+Löscht Wilma mit allen eingegebenen Daten. Unter Windows zuerst Docker Desktop
+starten, dann im Ubuntu-Fenster (unter Linux: Terminal) eingeben:
 
 ```bash
 cd ~/wilma-bootstrap
@@ -186,6 +185,8 @@ Windows-Einstellungen deinstallieren.
 | `The command 'docker' could not be found` | Windows: WSL-Integration in Docker Desktop einschalten (Schritt 2), Ubuntu-Fenster neu öffnen. Linux: Docker Engine installieren (Schritt 2). |
 | `docker daemon not reachable` | Windows: Docker Desktop starten und auf **Engine running** warten. Linux: `sudo systemctl start docker`. |
 | Das Skript meldet, dass der Benutzer Docker nicht nutzen darf (Linux) | Docker ohne `sudo` nutzbar machen (Schritt 2), danach ab- und wieder anmelden. |
-| `destination path 'bootstrap' already exists` oder `container name "/wilma-..." is already in use` | Frühere Installation wie unter „Wilma entfernen" löschen und Schritt 4 wiederholen. |
+| `destination path 'wilma-bootstrap' already exists` oder `container name "/wilma-..." is already in use` | Frühere Installation wie unter „Wilma entfernen" löschen und Schritt 4 wiederholen. |
+| `ports are not available: exposing port TCP 127.0.0.1:5432` | Auf dem Rechner läuft bereits eine PostgreSQL-Datenbank. Windows: unter **Dienste** den Dienst `postgresql…` beenden. Linux: `sudo systemctl stop postgresql`. Danach Wilma wie unter „Wilma entfernen" löschen und Schritt 4 wiederholen. |
+| `docker ps` zeigt bei `wilma-ai-service` dauerhaft *Restarting* | Ohne OpenAI-Schlüssel normal. Wilma funktioniert, nur ohne KI-Unterstützung. |
 | Installation sehr langsam (Windows) | Befehl aus Schritt 4 unverändert verwenden. `cd ~` sorgt dafür, dass im Linux-Dateisystem statt auf dem Windows-Laufwerk installiert wird. |
 | `http://localhost` nicht erreichbar | Ein bis zwei Minuten warten und neu laden. |
